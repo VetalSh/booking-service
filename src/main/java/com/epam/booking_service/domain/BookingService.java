@@ -61,6 +61,7 @@ public class BookingService {
         entityToSave.setStatus(BookingStatus.PENDING);
 
         var savedEntity = repository.save(entityToSave);
+        // send to Kafka
         return mapper.toDomain(savedEntity);
     }
 
