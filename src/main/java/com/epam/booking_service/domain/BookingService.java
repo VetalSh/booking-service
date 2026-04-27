@@ -16,10 +16,12 @@ import java.util.List;
 public class BookingService {
     private final BookingRepository repository;
     private final BookingMapper mapper;
+    private final BookingKafkaProducer bookingKafkaProducer;
 
-    public BookingService(BookingRepository repository, BookingMapper mapper) {
+    public BookingService(BookingRepository repository, BookingMapper mapper, BookingKafkaProducer bookingKafkaProducer) {
         this.repository = repository;
         this.mapper = mapper;
+        this.bookingKafkaProducer = bookingKafkaProducer;
     }
 
     public Booking getBookingById(Long id) {
@@ -61,8 +63,10 @@ public class BookingService {
         entityToSave.setStatus(BookingStatus.PENDING);
 
         var savedEntity = repository.save(entityToSave);
+        Booking savedBooking = mapper.toDomain(savedEntity);
         // send to Kafka
-        return mapper.toDomain(savedEntity);
+        bookingKafkaProducer.sendBookingToKafka(savedBooking);
+        return savedBooking;
     }
 
     public Booking updateBooking(Long id, Booking BookingToUpdate) {
