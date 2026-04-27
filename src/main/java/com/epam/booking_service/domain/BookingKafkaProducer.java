@@ -1,6 +1,5 @@
-package com.epam.booking_service.api;
+package com.epam.booking_service.domain;
 
-import com.epam.booking_service.domain.Booking;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;

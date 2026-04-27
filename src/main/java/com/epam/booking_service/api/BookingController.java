@@ -25,11 +25,9 @@ import java.util.List;
 public class BookingController {
 
     private final BookingService bookingService;
-    private final BookingKafkaProducer bookingKafkaProducer;
 
-    public BookingController(BookingService bookingService, BookingKafkaProducer bookingKafkaProducer) {
+    public BookingController(BookingService bookingService) {
         this.bookingService = bookingService;
-        this.bookingKafkaProducer = bookingKafkaProducer;
     }
 
     @GetMapping("/{id}")
@@ -58,10 +56,8 @@ public class BookingController {
             @RequestBody @Valid Booking bookingToCreate
     ) {
         log.info("Create Booking");
-        Booking savedBooking = bookingService.createBooking(bookingToCreate);
-        bookingKafkaProducer.sendBookingToKafka(savedBooking);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(savedBooking);
+                .body(bookingService.createBooking(bookingToCreate));
     }
 
     @PutMapping("/{id}")
